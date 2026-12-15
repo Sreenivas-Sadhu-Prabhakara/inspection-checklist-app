@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Inspection Checklist App &mdash; checklist templates and inspection runs &middot; Open MSME</title>
+<meta name="description" content="Free offline app for safety and commissioning inspection firms: build your own checklist templates, run a per-site inspection with pass / fail / not applicable, photo evidence and a signature, and print an A4 report. Append-only, hash-chained, and an unanswered item never counts as a pass.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Inspection Checklist App &mdash; checklist templates and inspection runs">
+<meta property="og:description" content="An inspection with holes in it must never print like a clean inspection. Answered is counted apart from pass, fail and not applicable, every NA carries a reason, and past inspections render against the template version they were run on.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">inspection checklists</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Field services &middot; India + Philippines</div>
+      <h1>Inspection checklists that cannot quietly pass themselves</h1>
+      <p class="lede">Write your own checklist templates, walk them on a phone or tablet with <strong>pass / fail / not applicable</strong>, photographs and a signature, and print an A4 report for the client. An item nobody answered is counted as <strong>not answered</strong> &mdash; never as a pass &mdash; and every report says how many of its items were actually answered.</p>
+      <div class="who">
+        <span class="pill">Safety and commissioning inspection technicians</span>
+        <span class="pill reg">On-device only</span>
+        <span class="pill reg">No account, no network calls</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>The problem it is for</h2>
+        <p>Small inspection and commissioning firms work off paper checklists. The pad gets wet, the handwriting is unreadable by the time anyone needs it, half the items are blank and nobody can say whether a blank meant &ldquo;fine&rdquo;, &ldquo;does not apply&rdquo; or &ldquo;never got to it&rdquo;. A year later the client asks what was inspected on a particular day, and the honest answer is that nobody knows.</p>
+        <p>An inspection report is something other people rely on. That is why this app behaves the way it does.</p>
+
+        <h2>Four states, not two</h2>
+        <p>Every item on a checklist is in exactly one of four states, and the app keeps them apart everywhere &mdash; on the screen, in the stored record, in the hash, and on the printed page:</p>
+        <ul>
+          <li><strong>Not answered</strong> &mdash; nobody has said anything about this item. It is not a pass, it is not a not-applicable, it is a hole in the inspection.</li>
+          <li><strong>Pass</strong> &mdash; somebody looked and it was acceptable.</li>
+          <li><strong>Fail</strong> &mdash; somebody looked and it was not. A fail will not file without a remark saying what was wrong.</li>
+          <li><strong>Not applicable</strong> &mdash; somebody looked and it does not apply here, <em>and said why</em>. The app refuses to file an unexplained NA, because an unexplained NA is how a failing item disappears from a report.</li>
+        </ul>
+        <p>Every stamp the app prints carries its counts with it: <code>INCOMPLETE &ndash; 24 of 28 items answered: 14 pass, 5 fail, 5 not applicable, 4 NOT ANSWERED</code>. There is deliberately no form of that sentence that leaves the answered count out, and no verdict word that travels without it. The report also <strong>names</strong> the items nobody answered, because a count a reader cannot act on is half a finding.</p>
+        <p>An interrupted inspection can still be filed &mdash; real inspections get interrupted, and refusing to record what was done would lose the work. What it cannot do is look complete.</p>
+
+        <h2>A report shows the checklist that was actually walked</h2>
+        <p>Templates change. An item gets reworded, a section is added, a check is dropped. A report that re-rendered a two-year-old inspection against today&rsquo;s template would misrepresent what was inspected: it would show items that did not exist on the day and hide items that did.</p>
+        <p>So each template carries a <strong>version</strong>, bumped on every saved edit, and a filed inspection stores a <strong>complete snapshot</strong> of the template as it stood when the run started. Nothing in the app renders a filed inspection against the live template &mdash; the entry does not point at the template, it contains it. Editing a checklist cannot change one word of anything already filed, and the test suite proves exactly that by rewording a template and re-printing an inspection filed against the old one.</p>
+
+        <h2>Append-only, and tamper-evident for real</h2>
+        <p>A filed inspection is never edited and never deleted. There is no edit path and no delete path in the app. A mistake is corrected by filing a <strong>new inspection that names the one it replaces and says what was wrong</strong>; both stay in the register, the superseded one is marked as superseded on its own report, and the correction runs against the same template version so the two can be read side by side.</p>
+        <p>Each entry stores the <code>sha256</code> of the entry before it, and its own <code>sha256</code> over a length-prefixed canonical form that includes that link, the two dates, every answer (an unanswered item is hashed as <code>unanswered</code>), every remark, a digest of the checklist wording it was run on, a digest of every photograph and a digest of the signature strokes. A verify operation re-walks the whole chain and <strong>names the entry where it breaks</strong>, and says whether it broke because an entry was altered or because one was removed, inserted or moved. The canonical form carries a version tag (<code>inspection-entry-v1</code>) and each entry is always re-hashed under its own version, so adding a field in a later release will not make every chain filed before it verify as broken; an entry written under a form this build does not know is reported as <strong>unverifiable</strong>, never as intact.</p>
+
+        <div class="note">
+          <p><strong>What the chain does not catch, said plainly.</strong> Deleting entries from the <strong>end</strong> of the register leaves a chain that verifies perfectly, because nothing inside the register records how long it ought to be. The defence has to live outside the register: every printed report carries the head hash and the entry count at the moment it was printed, and Settings shows them for sending to a client. Once somebody else holds the count and the head hash, a register that is later shorter, or that hashes differently, is visibly not the same register.</p>
+          <p>The chain proves <strong>nothing about authorship</strong> &mdash; there is no key, so anyone with the app and the device could build a fresh register with a consistent chain &mdash; and nothing about <strong>truth</strong>. An intact chain over an inspection that lies is an intact chain over a lie. It protects the record, not the facts.</p>
+        </div>
+
+        <h2>What the signature is, and what it is not</h2>
+        <p>A signature captured on a tablet evidences that <strong>somebody drew it on this device at the time shown</strong>. It does not verify who they are. The name and the role beside it were typed in, and nothing in this app checks them against an identity document, a licence register or an employer. It is not a digital signature, it is not certified, and nothing here makes it legally binding.</p>
+        <p>That sentence is one string in the source. It appears on the signing screen <em>before</em> anybody signs, on the screen that shows a filed inspection, on the printed report under the signature, and in the README &mdash; and a test fails the build if the report ever calls a signature verified, certified or legally binding.</p>
+
+        <h2>Output as a PDF, without a PDF library</h2>
+        <p>The app writes one self-contained HTML page laid out for A4 &mdash; page box and margins, checklist rows that may not split across a page break, repeating table headers, photographs that cannot grow wider than the text column or taller than a third of the page &mdash; and hands it to you. Open it and press Print, then choose Save as PDF. There is no PDF package in this app by design: a second renderer is a second thing to keep in step with the first, and the browser already prints better than a bundled library.</p>
+        <p>The layout was checked <strong>in print</strong>, not on screen: the report was rendered in a headless browser with print media emulation at the A4 content box (182&times;269&nbsp;mm), and every checklist row, photograph, finding, banner, footer and the signature block was measured to be narrower than the column and shorter than one page, so nothing is forced to split. The signature block carries the stamp and the counts <em>inside the same unbreakable box</em>, so a signature page that gets separated from the rest still says what was signed.</p>
+        <p>The page fetches nothing: no stylesheet, no font, no script, and the photographs and the signature are inside the document (a <code>data:</code> URI and an inline SVG). Open it on a laptop with no network and it looks the same.</p>
+
+        <h2>Nothing is fetched, and that includes the fonts</h2>
+        <p>The app makes <strong>no network calls at all</strong>. On the web that takes two extra steps most Flutter apps skip, and both are tested here: the SDK&rsquo;s Roboto is bundled and registered under the family name <code>Roboto</code>, which is the name the web engine resolves its default text style by, and the rendering engine is loaded from the app&rsquo;s own files instead of Google&rsquo;s CDN. Every string in the app is held to ASCII by a test with a pinned allow-list, because an em dash, a middle dot or a curly apostrophe each make the engine fetch a fallback font for that one character. The built app was then driven in a headless browser and every request it made was checked to be to its own origin.</p>
+
+        <h2>The checklists are yours, and this app ships none</h2>
+        <p>Not one item, not one &ldquo;standard&rdquo; safety list. What gets inspected comes from your own procedure, the equipment manual, the client specification or the standard you are working to. A plausible-looking list invented by a program would be trusted and would be wrong, and the item you most need to check is the one it left out.</p>
+
+        <h2>What this tool is not for</h2>
+        <p>Defect snagging and handover sign-off are a different job: a punch list of defects raised against a contractor, chased to closure, and signed off at handover. That is a separate Open MSME tool, <a href="https://sreenivas-sadhu-prabhakara.github.io/snagpin-punch-list-handover-sign-off/">snagpin</a>. This one owns the inspection side: the template you walk, the answers, the evidence and the report.</p>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer with Dart 3.12. The repository builds for the web as it stands; <code>flutter create --platforms=android,ios .</code> adds the phone targets.</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/inspection-checklist-app.git
+cd inspection-checklist-app
+
+flutter pub get
+flutter run -d chrome          # or a connected phone
+
+flutter test                  # the counts, the chain, the report, the screens
+flutter analyze
+
+flutter build web --release</code></pre>
+        <p>The app asks for the camera the first time you attach a photograph. Refuse and the app keeps working: photographs are optional, and a camera that refuses is reported as a photograph that was not attached, never as an item that needed none.</p>
+
+        <h2>Where the register is, and who can read it</h2>
+        <p>One JSON document in the device&rsquo;s own app storage, photographs and signatures included &mdash; the app&rsquo;s private <code>shared_prefs</code> on Android, <code>NSUserDefaults</code> inside the app container on iOS, <code>localStorage</code> for the origin in the browser profile on the web. Nothing else, nowhere else, and nothing is sent anywhere.</p>
+        <p>Anyone who can unlock the device and open the app can read all of it, including every photograph of a site, a machine or the people on it, and so can anyone holding a full backup of the device, or anyone using that browser profile. No site, client or person is ever put in a filename: a printed report is named after the first characters of its own hash.</p>
+        <p>Because the register lives on one device and nowhere else, there is <strong>no automatic backup</strong>, and two people cannot keep one register between them.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat">
+          <h3>Answered is counted separately</h3>
+          <p>Pass, fail, not applicable and not answered are four different states in the data, in the hash and on the page. Nothing turns an untouched item into a pass.</p>
+        </div>
+        <div class="feat">
+          <h3>Every NA carries a reason</h3>
+          <p>The app refuses to file a not-applicable with no reason, and names the items that are missing one. A failed item needs a remark too.</p>
+        </div>
+        <div class="feat">
+          <h3>Template versions, snapshotted</h3>
+          <p>Each inspection carries a full copy of the checklist it was run on. Edit the template all you like; filed reports do not move.</p>
+        </div>
+        <div class="feat">
+          <h3>Two dates, never conflated</h3>
+          <p>The day the inspector says the work was inspected, and the moment the entry was filed, read from the device clock inside the save path. Both printed, both labelled.</p>
+        </div>
+        <div class="feat">
+          <h3>A real hash chain</h3>
+          <p>sha256 over a version-tagged canonical form, photograph and signature digests included. Verify re-walks it and names the entry that breaks, and why.</p>
+        </div>
+        <div class="feat">
+          <h3>Append-only corrections</h3>
+          <p>No edit, no delete. A correction is a new inspection naming the one it replaces; both stay, and the superseded one says so on its face.</p>
+        </div>
+        <div class="feat">
+          <h3>An honest signature</h3>
+          <p>Name, role and device time beside the strokes, and one sentence saying exactly what that evidences and what it does not.</p>
+        </div>
+        <div class="feat">
+          <h3>Print-ready A4</h3>
+          <p>One self-contained HTML page with the print rules in it, measured in print at A4. No PDF library, no network, no row split across a page break.</p>
+        </div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this tool does not do.</strong> It records what the inspector says they found. It is <strong>not a certificate, an approval, a test report or a determination that anything is safe or fit for use</strong>, and it does not make anyone compliant with any regulation, standard or contract. It ships no checklist content and has no opinion about what your checklist should contain.</p>
+        <p>The signature is <strong>not an identity check</strong>. Nothing in the app verifies a name, a role or a licence.</p>
+        <p>There is <strong>no cloud sync and no backend</strong>. The register lives on one device, two people cannot keep it at once, and registers cannot be merged. There is no automatic backup: if the device is lost, wiped or reset, the register goes with it.</p>
+        <p>The recording time is <strong>only as right as the device&rsquo;s clock</strong>. There is no time server behind it, because there are no network calls at all. A device with a wrong clock produces an entry with a wrong recording time, and the chain will faithfully protect it.</p>
+        <p>The hash chain <strong>cannot detect entries deleted from the end</strong> of the register, proves nothing about who wrote one, and proves nothing about whether what it says is true. See above for what to do about the first of those.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME &middot; open-source tool for MSMEs in India &amp; the Philippines &middot; MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
